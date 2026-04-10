@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #0a0a0c;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(123, 31, 162, 0.4) 0%, transparent 70%);
+            top: -50px;
+            left: -50px;
+            z-index: -1;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.2) 0%, transparent 70%);
+            bottom: -100px;
+            right: -100px;
+            z-index: -1;
+        }
+
+        .container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 24px;
+            width: 420px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+
+        select option {
+            background: #1a1a1c;
+            color: white;
+        }
+
+        textarea {
+            height: 110px;
+            resize: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            background: #fff;
+            color: #000;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
+            background: #e0e0e0;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #msg {
+            margin-top: 20px;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .success-text {
+            color: #00ffa3;
+        }
+
+        .error-text {
+            color: #ff4b5c;
+        }
+
+        ::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Feedback Page</h2>
+        <br>
+
+        <form id="form">
+            <div class="input-group">
+                <input type="text" id="name" placeholder="Name" required>
+            </div>
+            <div class="input-group">
+                <input type="email" id="email" placeholder="Email address" required>
+            </div>
+
+            <div class="input-group">
+                <select id="rating" required>
+                    <option value="" disabled selected>Overall Rating</option>
+                    <option value="5">5 - Exceptional</option>
+                    <option value="4">4 - Professional</option>
+                    <option value="3">3 - Satisfactory</option>
+                    <option value="2">2 - Below Average</option>
+                    <option value="1">1 - Poor</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <textarea id="msgBox" placeholder="Tell us more about your experience..."></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">Submit Feedback</button>
+        </form>
+
+        <p id="msg"></p>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBFpO2XYMNu5Ixk2ftpWRltdr7N6clActg",
+            authDomain: "create-account-fcd25.firebaseapp.com",
+            projectId: "create-account-fcd25",
+            storageBucket: "create-account-fcd25.firebasestorage.app",
+            messagingSenderId: "850091935478",
+            appId: "1:850091935478:web:a70442efdc5428d9a30ed7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const form = document.getElementById("form");
+        const msg = document.getElementById("msg");
+        const btn = document.getElementById("submitBtn");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const rating = document.getElementById("rating").value;
+            const suggestion = document.getElementById("msgBox").value;
+
+            try {
+                await addDoc(collection(db, "feedbacks"), {
+                    name,
+                    email,
+                    rating,
+                    suggestion,
+                    time: new Date()
+                });
+
+                msg.className = "success-text";
+                msg.innerText = "Thank you! Your feedback has been secured.";
+                form.reset();
+
+            } catch (error) {
+                msg.className = "error-text";
+                msg.innerText = "System error. Please try again.";
+            } finally {
+                btn.innerText = "Submit Feedback";
+                btn.disabled = false;
+            }
+        });
+    </script>
+
+</body>
+
+</html>
